@@ -2487,9 +2487,11 @@
           .sort((a, b) => (Number(a.semester) - Number(b.semester)) || String(a.tahun_pelajaran).localeCompare(String(b.tahun_pelajaran)))
           .map(r => {
             const nList = getActiveMapel().map(dm => {
-              const found = (nilaiRows || []).find(nr => nr.rapor_semester_id === r.id && Number(nr.no_urut) === dm.no);
+              const rNilai = (nilaiRows || []).filter(nr => nr.rapor_semester_id === r.id);
+              const found = rNilai.find(nr => (nr.nama_mapel || "").trim().toLowerCase() === dm.nama.trim().toLowerCase())
+                || rNilai.find(nr => Number(nr.no_urut) === dm.no && !getActiveMapel().some(other => other.nama !== dm.nama && (nr.nama_mapel || "").trim().toLowerCase() === other.nama.trim().toLowerCase()));
               return found ? {
-                no_urut: found.no_urut,
+                no_urut: dm.no,
                 nama_mapel: found.nama_mapel || dm.nama,
                 nilai_akhir: found.nilai_akhir ?? "",
                 capaian_kompetensi: found.capaian_kompetensi || ""
@@ -4061,7 +4063,8 @@
           let filledCount = 0;
 
           const nilaiArray = getActiveMapel().map(dm => {
-            const pair = mapelPairs.find(p => p.no === dm.no);
+            const normName = dm.nama.trim().toLowerCase();
+            const pair = mapelPairs.find(p => p.defaultName.toLowerCase() === normName);
             if (pair) {
               const valRaw = raw[pair.nKey];
               const cp1 = String(raw[pair.cKey + "1"] || raw[pair.cKey] || "").trim();
@@ -4073,10 +4076,10 @@
                 if (Number.isNaN(numVal) || numVal < 0 || numVal > 100) invalidScore = true;
                 else filledCount++;
               }
-              return { no_urut: dm.no, nama_mapel: pair.defaultName, nilai_akhir: numVal, capaian_kompetensi: cpVal };
+              return { no_urut: dm.no, nama_mapel: dm.nama, nilai_akhir: numVal, capaian_kompetensi: cpVal };
             }
-            if (dm.no === 6) {
-              const sMapel = String(raw.seni_mapel || "").trim() || "Seni Rupa";
+            if (normName.startsWith("seni")) {
+              const sMapel = String(raw.seni_mapel || "").trim() || dm.nama;
               const sRaw = raw.seni_nilai;
               const sCp1 = String(raw.seni_cp1 || raw.seni_cp || "").trim();
               const sCp2 = String(raw.seni_cp2 || "").trim();
@@ -4087,7 +4090,7 @@
                 if (Number.isNaN(sNum) || sNum < 0 || sNum > 100) invalidScore = true;
                 else filledCount++;
               }
-              return { no_urut: 6, nama_mapel: sMapel, nilai_akhir: sNum, capaian_kompetensi: sCp };
+              return { no_urut: dm.no, nama_mapel: sMapel, nilai_akhir: sNum, capaian_kompetensi: sCp };
             }
             return { no_urut: dm.no, nama_mapel: dm.nama, nilai_akhir: "", capaian_kompetensi: "" };
           });
