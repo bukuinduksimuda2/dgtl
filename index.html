@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+A<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
     @media print {
       @page {
         size: var(--print-paper-size, A4 portrait);
-        margin: 0;
+        margin: var(--print-margin, 12mm 14mm);
       }
       .no-print { display: none !important; }
       body {
@@ -44,7 +44,7 @@
         border: none !important;
         border-radius: 0 !important;
         margin: 0 auto !important;
-        padding: var(--print-page-padding, 12mm 14mm) !important;
+        padding: 2mm 4mm !important;
         width: 100% !important;
         max-width: 100% !important;
         zoom: var(--print-scale, 1);
@@ -1581,32 +1581,6 @@
             <p class="text-[11px] text-slate-500">Pilih <strong>90%</strong> atau <strong>85%</strong> jika tabel rapor & tanda tangan terlalu padat agar pas 1 halaman penuh.</p>
           </div>
 
-          <!-- TANDA TANGAN DIGITAL -->
-          <div class="space-y-3 border-t pt-4">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">4. Tanda Tangan Digital</label>
-            <div class="space-y-2 rounded-xl border bg-slate-50 p-3">
-              <label class="block text-xs font-semibold text-slate-700">Tanda tangan Kepala Sekolah</label>
-              <input id="printSignatureHeadFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="handlePrintSignatureUpload(event, 'head')" class="block w-full text-[11px]" />
-              <img id="printSignatureHeadPreview" class="hidden max-h-16 max-w-full object-contain bg-white border rounded p-1" alt="Pratinjau tanda tangan kepala sekolah" />
-              <div class="grid grid-cols-2 gap-2">
-                <label class="text-[11px] text-slate-600">Lebar (px)<input id="printSignatureHeadWidth" type="number" min="30" max="400" value="130" oninput="savePrintSignatureSettings()" class="mt-1 w-full border rounded-lg p-1.5 bg-white" /></label>
-                <label class="text-[11px] text-slate-600">Tinggi (px)<input id="printSignatureHeadHeight" type="number" min="15" max="180" value="55" oninput="savePrintSignatureSettings()" class="mt-1 w-full border rounded-lg p-1.5 bg-white" /></label>
-              </div>
-              <button type="button" onclick="removePrintSignature('head')" class="text-[11px] font-semibold text-rose-600">Hapus tanda tangan kepala sekolah</button>
-            </div>
-            <div class="space-y-2 rounded-xl border bg-slate-50 p-3">
-              <label class="block text-xs font-semibold text-slate-700">Tanda tangan Guru / Wali Kelas</label>
-              <input id="printSignatureTeacherFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="handlePrintSignatureUpload(event, 'teacher')" class="block w-full text-[11px]" />
-              <img id="printSignatureTeacherPreview" class="hidden max-h-16 max-w-full object-contain bg-white border rounded p-1" alt="Pratinjau tanda tangan guru" />
-              <div class="grid grid-cols-2 gap-2">
-                <label class="text-[11px] text-slate-600">Lebar (px)<input id="printSignatureTeacherWidth" type="number" min="30" max="400" value="130" oninput="savePrintSignatureSettings()" class="mt-1 w-full border rounded-lg p-1.5 bg-white" /></label>
-                <label class="text-[11px] text-slate-600">Tinggi (px)<input id="printSignatureTeacherHeight" type="number" min="15" max="180" value="55" oninput="savePrintSignatureSettings()" class="mt-1 w-full border rounded-lg p-1.5 bg-white" /></label>
-              </div>
-              <button type="button" onclick="removePrintSignature('teacher')" class="text-[11px] font-semibold text-rose-600">Hapus tanda tangan guru</button>
-            </div>
-            <p class="text-[10px] text-slate-500">Gambar tanda tangan disimpan pada browser/perangkat ini dan akan ditampilkan pada area tanda tangan saat mencetak.</p>
-          </div>
-
 <button type="button" onclick="generateConfiguredPrintPreview()"
             class="w-full py-3 text-sm font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow transition flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
@@ -2637,22 +2611,19 @@
       }
 
       const { data: kesRows } = await supabaseClient.from("riwayat_kesehatan").select("*");
-      const { data: rapSemRows, error: rapSemErr } = await supabaseClient.from("rapor_semester").select("*");
-      if (rapSemErr) throw new Error("Gagal memuat lembar rapor: " + rapSemErr.message);
+      const { data: rapSemRows } = await supabaseClient.from("rapor_semester").select("*");
       const rapIds = (rapSemRows || []).map(r => r.id);
       let nilaiRows = [];
       let ekskulRows = [];
       if (rapIds.length > 0) {
         const resNilai = await supabaseClient.from("rapor_nilai").select("*").in("rapor_semester_id", rapIds);
         const resEkskul = await supabaseClient.from("rapor_ekstrakurikuler").select("*").in("rapor_semester_id", rapIds);
-        if (resNilai.error) throw new Error("Gagal memuat nilai rapor: " + resNilai.error.message);
-        if (resEkskul.error) throw new Error("Gagal memuat ekstrakurikuler: " + resEkskul.error.message);
         nilaiRows = resNilai.data || [];
         ekskulRows = resEkskul.data || [];
       }
 
       students = (siswaRows || []).map(s => {
-        const kes = (kesRows || []).filter(k => k.siswa_id === s.id);
+        const kes = (kesRows || []).filter(k => String(k.siswa_id) === String(s.id));
         const raps = (rapSemRows || [])
           .filter(r => String(r.siswa_id) === String(s.id))
           .sort((a, b) => (Number(a.semester) - Number(b.semester)) || String(a.tahun_pelajaran).localeCompare(String(b.tahun_pelajaran)))
@@ -2664,7 +2635,7 @@
               return found ? {
                 no_urut: dm.no,
                 nama_mapel: found.nama_mapel || dm.nama,
-                nilai_akhir: found.nilai_akhir ?? "",
+                nilai_akhir: found.nilai_akhir ?? found.nilai ?? found.score ?? "",
                 capaian_kompetensi: found.capaian_kompetensi || ""
               } : {
                 no_urut: dm.no,
@@ -4525,16 +4496,18 @@
     }
 
     async function generateConfiguredPrintPreview() {
-      // Ambil ulang data relasi rapor sebelum cetak massal agar nilai dari Supabase tidak memakai cache lama.
-      if (supabaseClient && printMode === "bulk") {
+      // Cetak massal harus memakai snapshot data terbaru, sama seperti cetak satuan.
+      // Ini mencegah daftar siswa yang dipilih mencetak data rapor dari cache lama.
+      if (supabaseClient) {
         try {
           await loadFromSupabase();
           renderPrintStudentChecklist();
         } catch (err) {
-          showToast("Gagal memperbarui data rapor sebelum cetak: " + err.message, "error");
+          showToast("Gagal memuat ulang nilai sebelum cetak massal: " + (err?.message || err), "error");
           return;
         }
       }
+
       let targetList = [];
       if (printMode === "single") {
         const sid = document.getElementById("printSingleStudentSelect").value;
@@ -4586,82 +4559,6 @@
     }
 
     
-    const PRINT_PREFS_KEY = "bukuInduk_printPreferences_v1";
-    let printPreferences = { signatures: { head: "", teacher: "" }, signatureSizes: { head: { width: 130, height: 55 }, teacher: { width: 130, height: 55 } } };
-
-    function loadPrintPreferences() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(PRINT_PREFS_KEY) || "{}");
-        printPreferences = { ...printPreferences, ...saved, signatures: { ...printPreferences.signatures, ...(saved.signatures || {}) }, signatureSizes: { ...printPreferences.signatureSizes, ...(saved.signatureSizes || {}) } };
-      } catch (e) {}
-      ["head", "teacher"].forEach(role => {
-        const label = role === "head" ? "Head" : "Teacher";
-        const img = document.getElementById(`printSignature${label}Preview`);
-        const size = printPreferences.signatureSizes[role] || {};
-        const width = document.getElementById(`printSignature${label}Width`);
-        const height = document.getElementById(`printSignature${label}Height`);
-        if (width) width.value = size.width || 130;
-        if (height) height.value = size.height || 55;
-        if (img && printPreferences.signatures[role]) { img.src = printPreferences.signatures[role]; img.classList.remove("hidden"); }
-      });
-      const margin = printPreferences.margins;
-      if (margin) {
-        ["Top", "Bottom", "Left", "Right"].forEach(side => { const el = document.getElementById(`printMargin${side}`); if (el && margin[side.toLowerCase()] !== undefined) el.value = margin[side.toLowerCase()]; });
-      }
-    }
-
-    function persistPrintPreferences() {
-      try { localStorage.setItem(PRINT_PREFS_KEY, JSON.stringify(printPreferences)); }
-      catch (e) { showToast("Pengaturan cetak tidak dapat disimpan. Ukuran gambar mungkin terlalu besar.", "warning"); }
-    }
-
-    function handlePrintSignatureUpload(event, role) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (!file.type.startsWith("image/")) { showToast("Pilih file gambar PNG, JPG, atau WEBP.", "warning"); return; }
-      if (file.size > 2 * 1024 * 1024) { showToast("Ukuran gambar maksimal 2 MB.", "warning"); event.target.value = ""; return; }
-      const reader = new FileReader();
-      reader.onload = () => {
-        printPreferences.signatures[role] = String(reader.result || "");
-        const img = document.getElementById(role === "head" ? "printSignatureHeadPreview" : "printSignatureTeacherPreview");
-        if (img) { img.src = printPreferences.signatures[role]; img.classList.remove("hidden"); }
-        persistPrintPreferences();
-        showToast("Tanda tangan berhasil diunggah dan disimpan.", "success");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function savePrintSignatureSettings() {
-      ["head", "teacher"].forEach(role => {
-        const prefix = role === "head" ? "Head" : "Teacher";
-        printPreferences.signatureSizes[role] = {
-          width: Math.max(30, Math.min(400, Number(document.getElementById(`printSignature${prefix}Width`)?.value) || 130)),
-          height: Math.max(15, Math.min(180, Number(document.getElementById(`printSignature${prefix}Height`)?.value) || 55))
-        };
-      });
-      persistPrintPreferences();
-    }
-
-    function removePrintSignature(role) {
-      printPreferences.signatures[role] = "";
-      const prefix = role === "head" ? "Head" : "Teacher";
-      const img = document.getElementById(`printSignature${prefix}Preview`);
-      const input = document.getElementById(`printSignature${prefix}File`);
-      if (img) { img.removeAttribute("src"); img.classList.add("hidden"); }
-      if (input) input.value = "";
-      persistPrintPreferences();
-      showToast("Tanda tangan dihapus.", "success");
-    }
-
-    function signatureImageHtml(role) {
-      const src = printPreferences.signatures[role];
-      if (!src) return "";
-      const size = printPreferences.signatureSizes[role] || {};
-      const width = Math.max(30, Math.min(400, Number(size.width) || 130));
-      const height = Math.max(15, Math.min(180, Number(size.height) || 55));
-      return `<div class="h-14 flex items-center justify-center"><img src="${src}" alt="Tanda tangan ${role === "head" ? "kepala sekolah" : "guru"}" style="width:${width}px;height:${height}px;object-fit:contain;max-width:100%;" /></div>`;
-    }
-
     function getMarginValues() {
       const top = Math.max(0, Number(document.getElementById("printMarginTop")?.value) || 0);
       const bottom = Math.max(0, Number(document.getElementById("printMarginBottom")?.value) || 0);
@@ -4725,10 +4622,7 @@
 
       const m = getMarginValues();
       const marginCss = `${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm`;
-      printPreferences.margins = { top: m.top, bottom: m.bottom, left: m.left, right: m.right };
-      persistPrintPreferences();
 
-      document.documentElement.style.setProperty("--print-page-padding", marginCss);
       document.documentElement.style.setProperty("--print-scale", scale);
       document.documentElement.style.setProperty("--print-paper-size", paper);
       document.documentElement.style.setProperty("--print-margin", marginCss);
@@ -4917,14 +4811,14 @@
                 <div>
                   <div>Mengetahui,</div>
                   <div>Kepala Sekolah</div>
-                  ${signatureImageHtml("head")}
+                  <div class="h-14"></div>
                   <div class="font-bold underline">${escapeHtml(schoolConfig.kepala_sekolah || "........................................")}</div>
                   <div>NIP. ${escapeHtml(schoolConfig.nip_kepala_sekolah || "........................................")}</div>
                 </div>
                 <div>
                   <div>${escapeHtml(schoolConfig.kab_kota || "Malang")}, ${escapeHtml(tglTtd)}</div>
                   <div>Wali Kelas</div>
-                  ${signatureImageHtml("teacher")}
+                  <div class="h-14"></div>
                   <div class="font-bold underline">${escapeHtml(waliNama)}</div>
                   <div>NIP. ${escapeHtml(waliNip)}</div>
                 </div>
@@ -4953,18 +4847,15 @@
             const isGenap = semNum % 2 === 0;
             const semLabel = `${semNum} (${isGenap ? "Genap" : "Ganjil"})`;
 
-            const nilaiSumber = Array.isArray(r.nilai) ? r.nilai : (Array.isArray(r.nilai_list) ? r.nilai_list : []);
-            const mapelRowsHtml = getActiveMapel().map(dm => {
-              const n = nilaiSumber.find(item => Number(item.no_urut) === Number(dm.no))
-                || nilaiSumber.find(item => String(item.nama_mapel || "").trim().toLowerCase() === String(dm.nama || "").trim().toLowerCase())
-                || {};
-              const cpSplit = splitCapaianKompetensi(n.capaian_kompetensi || n.capaian || "");
-              const nilaiRaw = n.nilai_akhir ?? n.nilai ?? n.score ?? "";
-              const nilaiDisp = nilaiRaw === "" || nilaiRaw === null || nilaiRaw === undefined ? "" : escapeHtml(String(nilaiRaw));
+            const nilaiCetak = Array.isArray(r.nilai) ? r.nilai : (Array.isArray(r.nilai_list) ? r.nilai_list : (Array.isArray(r.nilai_mapel) ? r.nilai_mapel : []));
+            const mapelRowsHtml = nilaiCetak.map(n => {
+              const cpSplit = splitCapaianKompetensi(n.capaian_kompetensi || "");
+              const nilaiValue = n.nilai_akhir ?? n.nilai ?? n.score ?? "";
+              const nilaiDisp = nilaiValue === "" || nilaiValue === null || nilaiValue === undefined ? "" : escapeHtml(String(nilaiValue));
               return `
               <tr>
-                <td class="text-center align-middle" rowspan="2">${escapeHtml(String(dm.no))}</td>
-                <td class="align-middle" rowspan="2">${escapeHtml(n.nama_mapel || dm.nama || "")}</td>
+                <td class="text-center align-middle" rowspan="2">${escapeHtml(String(n.no_urut))}</td>
+                <td class="align-middle" rowspan="2">${escapeHtml(n.nama_mapel || "")}</td>
                 <td class="text-center font-semibold align-middle" rowspan="2">${nilaiDisp}</td>
                 <td class="min-h-[18px]">${escapeHtml(cpSplit.optimal) || "&nbsp;"}</td>
               </tr>
@@ -5056,14 +4947,14 @@
                   <div>
                     <div>Mengetahui,</div>
                     <div>Kepala Sekolah</div>
-                    ${signatureImageHtml("head")}
+                    <div class="h-14"></div>
                     <div class="font-bold underline">${escapeHtml(r.nama_kepala_sekolah || schoolConfig.kepala_sekolah || "........................................")}</div>
                     <div>NIP. ${escapeHtml(r.nip_kepala_sekolah || schoolConfig.nip_kepala_sekolah || "........................................")}</div>
                   </div>
                   <div>
                     <div>${escapeHtml(schoolConfig.kab_kota || "Malang")}, ${escapeHtml(formatDateIndo(r.tanggal_rapor || schoolConfig.tanggal_ttd_default))}</div>
                     <div>Wali Kelas</div>
-                    ${signatureImageHtml("teacher")}
+                    <div class="h-14"></div>
                     <div class="font-bold underline">${escapeHtml(r.nama_wali_kelas || "........................................")}</div>
                     <div>NIP. ${escapeHtml(r.nip_wali_kelas || "........................................")}</div>
                   </div>
@@ -5134,7 +5025,7 @@
       return escapeHtml(str).replace(/'/g, "&#39;");
     }
 
-    window.addEventListener("DOMContentLoaded", () => { loadPrintPreferences(); initApp(); });
+    window.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
 </html>
