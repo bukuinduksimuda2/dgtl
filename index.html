@@ -1,5 +1,3 @@
-index_skala_cetak_v8.html
-100%
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -4539,10 +4537,12 @@ index_skala_cetak_v8.html
     }
 
     async function generateConfiguredPrintPreview() {
+      // Saat cetak massal, gunakan data students yang sudah termuat (sama seperti cetak individual)
+      // dan perbarui ulang dari Supabase hanya jika masih kosong.
       let targetList = [];
       if (printMode === "single") {
         const sid = document.getElementById("printSingleStudentSelect").value;
-        const found = students.find(s => String(s.id) === String(sid));
+        const found = students.find(s => s.id === sid);
         if (found) targetList = [found];
       } else {
         targetList = students.filter(s => selectedBulkPrintIds.has(s.id));
@@ -4553,7 +4553,7 @@ index_skala_cetak_v8.html
         return;
       }
 
-      const raporFilter = document.getElementById("printRaporFilter")?.value || "ALL";
+      const raporFilter = document.getElementById("printRaporFilter").value;
       const semNum = Number(raporFilter);
       const isSem2To12Specific = !Number.isNaN(semNum) && semNum >= 2 && semNum <= 12;
 
@@ -4957,13 +4957,10 @@ index_skala_cetak_v8.html
             const isGenap = semNum % 2 === 0;
             const semLabel = `${semNum} (${isGenap ? "Genap" : "Ganjil"})`;
 
-            const normStr = v => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
             const nilaiSumber = Array.isArray(r.nilai) ? r.nilai : (Array.isArray(r.nilai_list) ? r.nilai_list : []);
             const mapelRowsHtml = getActiveMapel().map(dm => {
-              const targetNorm = normStr(dm.nama);
-              const n = nilaiSumber.find(item => normStr(item.nama_mapel) === targetNorm)
-                || nilaiSumber.find(item => Number(item.no_urut) === Number(dm.no))
-                || nilaiSumber.find(item => targetNorm && normStr(item.nama_mapel).includes(targetNorm))
+              const n = nilaiSumber.find(item => Number(item.no_urut) === Number(dm.no))
+                || nilaiSumber.find(item => String(item.nama_mapel || "").trim().toLowerCase() === String(dm.nama || "").trim().toLowerCase())
                 || {};
               const cpSplit = splitCapaianKompetensi(n.capaian_kompetensi || n.capaian || "");
               const nilaiRaw = n.nilai_akhir ?? n.nilai ?? n.score ?? "";
@@ -5145,4 +5142,3 @@ index_skala_cetak_v8.html
   </script>
 </body>
 </html>
-Displaying index_skala_cetak_v8.html.
