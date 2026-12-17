@@ -15,7 +15,7 @@
     @media print {
       @page {
         size: var(--print-paper-size, A4 portrait);
-        margin: 0;
+        margin: 12mm 14mm;
       }
       .no-print { display: none !important; }
       body {
@@ -44,7 +44,7 @@
         border: none !important;
         border-radius: 0 !important;
         margin: 0 auto !important;
-        padding: 10mm 12mm !important;
+        padding: 2mm 4mm !important;
         width: 100% !important;
         max-width: 100% !important;
         zoom: var(--print-scale, 1);
@@ -841,7 +841,7 @@
                 </div>
 
                 <div class="border rounded-xl p-3.5 space-y-2">
-                  <h4 class="text-xs font-bold uppercase text-slate-700">Ekstrakurikuler (1–3)</h4>
+                  <h4 class="text-xs font-bold uppercase text-slate-700">Ekstrakurikuler (1–4)</h4>
                   <div id="raporEkskulInputs" class="space-y-2"></div>
                 </div>
               </div>
@@ -1932,7 +1932,8 @@
             ekskul: [
               { no_urut: 1, nama_ekskul: "Pramuka", keterangan: "Sangat aktif dan mengikuti kegiatan rutin." },
               { no_urut: 2, nama_ekskul: "Tari Tradisional", keterangan: "Baik dalam penguasaan gerak dasar." },
-              { no_urut: 3, nama_ekskul: "", keterangan: "" }
+              { no_urut: 3, nama_ekskul: "", keterangan: "" },
+              { no_urut: 4, nama_ekskul: "", keterangan: "" }
             ]
           },
           {
@@ -1957,7 +1958,8 @@
             ekskul: [
               { no_urut: 1, nama_ekskul: "Pramuka", keterangan: "Sangat baik dan aktif memimpin regu." },
               { no_urut: 2, nama_ekskul: "Tari Tradisional", keterangan: "Sangat baik." },
-              { no_urut: 3, nama_ekskul: "", keterangan: "" }
+              { no_urut: 3, nama_ekskul: "", keterangan: "" },
+              { no_urut: 4, nama_ekskul: "", keterangan: "" }
             ]
           }
         ]
@@ -2055,7 +2057,8 @@
             ekskul: [
               { no_urut: 1, nama_ekskul: "Pramuka", keterangan: "Aktif dan disiplin." },
               { no_urut: 2, nama_ekskul: "Futsal", keterangan: "Sangat baik dalam kerja sama tim." },
-              { no_urut: 3, nama_ekskul: "", keterangan: "" }
+              { no_urut: 3, nama_ekskul: "", keterangan: "" },
+              { no_urut: 4, nama_ekskul: "", keterangan: "" }
             ]
           }
         ]
@@ -2153,7 +2156,8 @@
             ekskul: [
               { no_urut: 1, nama_ekskul: "Pramuka", keterangan: "Sangat baik." },
               { no_urut: 2, nama_ekskul: "Paduan Suara", keterangan: "Berprestasi tingkat kota." },
-              { no_urut: 3, nama_ekskul: "", keterangan: "" }
+              { no_urut: 3, nama_ekskul: "", keterangan: "" },
+              { no_urut: 4, nama_ekskul: "", keterangan: "" }
             ]
           }
         ]
@@ -2550,7 +2554,7 @@
               };
             });
 
-            const eList = [1, 2, 3].map(no => {
+            const eList = [1, 2, 3, 4].map(no => {
               const found = (ekskulRows || []).find(er => er.rapor_semester_id === r.id && Number(er.no_urut) === no);
               return found ? {
                 no_urut: no,
@@ -3072,7 +3076,8 @@
         ekskul: [
           { no_urut: 1, nama_ekskul: "", keterangan: "" },
           { no_urut: 2, nama_ekskul: "", keterangan: "" },
-          { no_urut: 3, nama_ekskul: "", keterangan: "" }
+          { no_urut: 3, nama_ekskul: "", keterangan: "" },
+              { no_urut: 4, nama_ekskul: "", keterangan: "" }
         ]
       };
     }
@@ -3341,7 +3346,7 @@
       }).join("");
       document.getElementById("raporMapelBody").innerHTML = mapelRows;
 
-      const ekskulHtml = [1, 2, 3].map(no => {
+      const ekskulHtml = [1, 2, 3, 4].map(no => {
         const found = (r.ekskul || []).find(e => Number(e.no_urut) === no) || {};
         return `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3390,7 +3395,7 @@
         };
       });
 
-      r.ekskul = [1, 2, 3].map(no => ({
+      r.ekskul = [1, 2, 3, 4].map(no => ({
         no_urut: no,
         nama_ekskul: document.querySelector(`[data-ekskul-no="${no}"][data-field="nama_ekskul"]`)?.value.trim() || "",
         keterangan: document.querySelector(`[data-ekskul-no="${no}"][data-field="keterangan"]`)?.value.trim() || ""
@@ -4187,7 +4192,8 @@
               ekskul: [
                 { no_urut: 1, nama_ekskul: String(raw.ekskul_1 || "").trim(), keterangan: String(raw.ket_ekskul_1 || "").trim() },
                 { no_urut: 2, nama_ekskul: String(raw.ekskul_2 || "").trim(), keterangan: String(raw.ket_ekskul_2 || "").trim() },
-                { no_urut: 3, nama_ekskul: "", keterangan: "" }
+                { no_urut: 3, nama_ekskul: "", keterangan: "" },
+              { no_urut: 4, nama_ekskul: "", keterangan: "" }
               ]
             }
           };
@@ -4705,7 +4711,7 @@
             `;
             }).join("");
 
-            const ekskulRowsHtml = [1, 2, 3].map(no => {
+            const ekskulRowsHtml = [1, 2, 3, 4].map(no => {
               const e = (r.ekskul || []).find(item => Number(item.no_urut) === no) || {};
               return `
                 <tr>
